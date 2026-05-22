@@ -1,0 +1,62 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{F992084D-F8A1-411A-93DA-6EA0C44D7AD4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Api", "src\Api\Api.csproj", "{56DD4D62-A349-4EAD-80D5-794C2B8E042E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "src\Core\Core.csproj", "{6D78AB64-D13F-4D59-BED0-36DAD29813BD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure", "src\Infrastructure\Infrastructure.csproj", "{B0E21982-1017-4129-AB42-AFEBE3B4A69A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Planning", "src\Planning\Planning.csproj", "{70679E92-C159-4A17-9393-761B9477E760}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Workers", "src\Workers\Workers.csproj", "{C7C94E0C-43C2-4807-8C57-79F1ED05B7DD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DependencyResolver", "src\DependencyResolver\DependencyResolver.csproj", "{B33CBCCB-EC62-4931-9FA0-72C6E94800E0}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{56DD4D62-A349-4EAD-80D5-794C2B8E042E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{56DD4D62-A349-4EAD-80D5-794C2B8E042E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{56DD4D62-A349-4EAD-80D5-794C2B8E042E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{56DD4D62-A349-4EAD-80D5-794C2B8E042E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6D78AB64-D13F-4D59-BED0-36DAD29813BD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D78AB64-D13F-4D59-BED0-36DAD29813BD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D78AB64-D13F-4D59-BED0-36DAD29813BD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6D78AB64-D13F-4D59-BED0-36DAD29813BD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B0E21982-1017-4129-AB42-AFEBE3B4A69A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B0E21982-1017-4129-AB42-AFEBE3B4A69A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B0E21982-1017-4129-AB42-AFEBE3B4A69A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B0E21982-1017-4129-AB42-AFEBE3B4A69A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{70679E92-C159-4A17-9393-761B9477E760}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{70679E92-C159-4A17-9393-761B9477E760}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{70679E92-C159-4A17-9393-761B9477E760}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{70679E92-C159-4A17-9393-761B9477E760}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C7C94E0C-43C2-4807-8C57-79F1ED05B7DD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C7C94E0C-43C2-4807-8C57-79F1ED05B7DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C7C94E0C-43C2-4807-8C57-79F1ED05B7DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C7C94E0C-43C2-4807-8C57-79F1ED05B7DD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B33CBCCB-EC62-4931-9FA0-72C6E94800E0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B33CBCCB-EC62-4931-9FA0-72C6E94800E0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B33CBCCB-EC62-4931-9FA0-72C6E94800E0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B33CBCCB-EC62-4931-9FA0-72C6E94800E0}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{56DD4D62-A349-4EAD-80D5-794C2B8E042E} = {F992084D-F8A1-411A-93DA-6EA0C44D7AD4}
+		{6D78AB64-D13F-4D59-BED0-36DAD29813BD} = {F992084D-F8A1-411A-93DA-6EA0C44D7AD4}
+		{B0E21982-1017-4129-AB42-AFEBE3B4A69A} = {F992084D-F8A1-411A-93DA-6EA0C44D7AD4}
+		{70679E92-C159-4A17-9393-761B9477E760} = {F992084D-F8A1-411A-93DA-6EA0C44D7AD4}
+		{C7C94E0C-43C2-4807-8C57-79F1ED05B7DD} = {F992084D-F8A1-411A-93DA-6EA0C44D7AD4}
+		{B33CBCCB-EC62-4931-9FA0-72C6E94800E0} = {F992084D-F8A1-411A-93DA-6EA0C44D7AD4}
+	EndGlobalSection
+EndGlobal
