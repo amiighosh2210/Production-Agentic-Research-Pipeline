@@ -253,6 +253,7 @@ public class PlanningEngine : BackgroundService
                     {
                         subtask.SubtaskId,
                         subtask.TaskId,
+                        tenantId = task.TenantId,  // Include tenantId for stream isolation
                         AgentType = subtask.AgentType.ToString(),
                         subtask.Description,
                         subtask.Tools,

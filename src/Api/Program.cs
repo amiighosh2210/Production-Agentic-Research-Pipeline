@@ -11,6 +11,7 @@ using Serilog.Events;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using OpenTelemetry.Metrics;
+using Api.Middleware;
 
 // Configure Serilog
 Log.Logger = new LoggerConfiguration()
@@ -129,6 +130,9 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
     return ConnectionMultiplexer.Connect(configuration);
 });
 
+// Register Tenant Context (Multi-tenancy support)
+builder.Services.AddScoped<ITenantContext, Infrastructure.Services.TenantContext>();
+
     // Register repositories
     builder.Services.AddScoped<ITaskRepository, TaskRepository>();
     builder.Services.AddScoped<ISubtaskRepository, SubtaskRepository>();
@@ -185,6 +189,10 @@ if (app.Environment.IsDevelopment())
 }
 
     app.UseCors("AllowAll");
+    
+    // Tenant context middleware (MUST be before UseAuthorization and MapControllers)
+    app.UseTenantContext();
+    
     app.UseHttpsRedirection();
     app.UseAuthorization();
     app.MapControllers();

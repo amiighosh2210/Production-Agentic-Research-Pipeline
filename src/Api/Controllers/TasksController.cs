@@ -13,17 +13,20 @@ public class TasksController : ControllerBase
     private readonly ITaskRepository _taskRepository;
     private readonly ISubtaskRepository _subtaskRepository;
     private readonly IOutboxRepository _outboxRepository;
+    private readonly ITenantContext _tenantContext;
     private readonly ILogger<TasksController> _logger;
 
     public TasksController(
         ITaskRepository taskRepository,
         ISubtaskRepository subtaskRepository,
         IOutboxRepository outboxRepository,
+        ITenantContext tenantContext,
         ILogger<TasksController> logger)
     {
         _taskRepository = taskRepository;
         _subtaskRepository = subtaskRepository;
         _outboxRepository = outboxRepository;
+        _tenantContext = tenantContext;
         _logger = logger;
     }
 
@@ -42,8 +45,9 @@ public class TasksController : ControllerBase
 
         try
         {
-            // Use default tenant if not provided (for local development)
-            var tenantId = request.TenantId ?? new Guid("00000000-0000-0000-0000-000000000001");
+            // Get tenant from context (set by TenantMiddleware)
+            // DO NOT accept tenantId from request body for security!
+            var tenantId = _tenantContext.GetTenantId();
 
             // Create task
             var task = new ResearchTask

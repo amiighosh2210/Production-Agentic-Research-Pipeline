@@ -2,6 +2,7 @@ using Core.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace Infrastructure.Services;
 
@@ -69,8 +70,24 @@ public class OutboxProcessor : BackgroundService
         {
             try
             {
-                // Determine the stream name based on event type
-                var streamName = GetStreamNameForEvent(outboxEvent.EventType);
+                // Extract tenantId from payload
+                Guid tenantId;
+                try
+                {
+                    var payloadDoc = JsonDocument.Parse(outboxEvent.Payload);
+                    tenantId = payloadDoc.RootElement.GetProperty("tenantId").GetGuid();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(
+                        ex,
+                        "Failed to extract tenantId from outbox event {EventId} payload",
+                        outboxEvent.EventId);
+                    continue; // Skip this event
+                }
+
+                // Determine the tenant-aware stream name
+                var streamName = GetStreamNameForEvent(outboxEvent.EventType, tenantId);
 
                 // Publish to Redis Stream
                 var messageId = await redisProducer.PublishAsync(
@@ -80,6 +97,7 @@ public class OutboxProcessor : BackgroundService
                         { "eventId", outboxEvent.EventId.ToString() },
                         { "eventType", outboxEvent.EventType },
                         { "aggregateId", outboxEvent.AggregateId.ToString() },
+                        { "tenantId", tenantId.ToString() },
                         { "payload", outboxEvent.Payload },
                         { "createdAt", outboxEvent.CreatedAt.ToString("O") }
                     });
@@ -88,7 +106,7 @@ public class OutboxProcessor : BackgroundService
                 await outboxRepo.MarkAsProcessedAsync(outboxEvent.EventId);
 
                 _logger.LogDebug(
-                    "Published event {EventId} ({EventType}) to stream {StreamName} with message ID {MessageId}",
+                    "Published event {EventId} ({EventType}) to tenant-isolated stream {StreamName} with message ID {MessageId}",
                     outboxEvent.EventId,
                     outboxEvent.EventType,
                     streamName,
@@ -108,16 +126,31 @@ public class OutboxProcessor : BackgroundService
         _logger.LogInformation("Finished processing {Count} outbox events", unprocessedEvents.Count);
     }
 
-    private string GetStreamNameForEvent(string eventType)
+    /// <summary>
+    /// Get stream name for event type with tenant isolation where appropriate
+    /// 
+    /// Hybrid isolation model:
+    /// - Planning events: Global streams (planning engine is server-side trusted)
+    /// - Worker events: Tenant-isolated streams (workers process sensitive task data)
+    /// - Database: Always protected by RLS + Query Filters
+    /// 
+    /// Format for tenant-isolated: tenant:{tenantId}:{streamName}
+    /// </summary>
+    private string GetStreamNameForEvent(string eventType, Guid tenantId)
     {
         return eventType switch
         {
+            // Planning events: Global (tenantId in message payload, RLS protects DB)
             "TaskCreated" => "planning-engine:task-created",
             "TaskCompleted" => "planning-engine:task-completed",
-            "SubtaskCreated" => "workers:subtask-created",
-            "SubtaskCompleted" => "workers:subtask-completed",
-            "SubtaskFailed" => "workers:subtask-failed",
-            _ => $"events:{eventType.ToLowerInvariant()}"
+            
+            // Worker events: Tenant-isolated (prevent cross-tenant data leakage)
+            "SubtaskCreated" => $"tenant:{tenantId}:workers:subtask-created",
+            "SubtaskCompleted" => $"tenant:{tenantId}:workers:subtask-completed",
+            "SubtaskFailed" => $"tenant:{tenantId}:workers:subtask-failed",
+            
+            // Default: Tenant-isolated
+            _ => $"tenant:{tenantId}:events:{eventType.ToLowerInvariant()}"
         };
     }
 }

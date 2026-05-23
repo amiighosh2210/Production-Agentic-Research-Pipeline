@@ -1,13 +1,24 @@
 using Microsoft.EntityFrameworkCore;
 using Core.Entities;
 using Core.Enums;
+using Core.Interfaces;
 
 namespace Infrastructure.Persistence;
 
 public class AppDbContext : DbContext
 {
+    private readonly ITenantContext? _tenantContext;
+
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
+    }
+
+    // Constructor with tenant context for multi-tenancy support
+    public AppDbContext(
+        DbContextOptions<AppDbContext> options,
+        ITenantContext tenantContext) : base(options)
+    {
+        _tenantContext = tenantContext;
     }
 
     public DbSet<ResearchTask> Tasks { get; set; } = null!;
@@ -19,6 +30,23 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // Global query filter for multi-tenancy (if tenant context is available)
+        if (_tenantContext != null)
+        {
+            modelBuilder.Entity<ResearchTask>()
+                .HasQueryFilter(t => t.TenantId == _tenantContext.GetTenantId());
+            
+            // Note: Subtasks inherit tenant filtering through the Task foreign key relationship
+            // But we can add explicit filter for performance:
+            modelBuilder.Entity<Subtask>()
+                .HasQueryFilter(s => s.Task.TenantId == _tenantContext.GetTenantId());
+            
+            // Dead letter events also need tenant filtering
+            modelBuilder.Entity<DeadLetterEvent>()
+                .HasQueryFilter(d => EF.Property<ResearchTask>(
+                    EF.Property<Subtask>(d, "Subtask"), "Task").TenantId == _tenantContext.GetTenantId());
+        }
 
         // Configure ResearchTask
         modelBuilder.Entity<ResearchTask>(entity =>
@@ -253,5 +281,33 @@ public class AppDbContext : DbContext
                 .HasDatabaseName("idx_dlq_failed_at")
                 .IsDescending();
         });
+    }
+
+    // Override SaveChanges to set PostgreSQL session variable for RLS
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        // Set PostgreSQL session variable for RLS (if tenant context is available)
+        if (_tenantContext != null && _tenantContext.HasTenantId())
+        {
+            var tenantId = _tenantContext.GetTenantId();
+            await Database.ExecuteSqlRawAsync(
+                $"SET LOCAL app.current_tenant_id = '{tenantId}'",
+                cancellationToken
+            );
+        }
+
+        return await base.SaveChangesAsync(cancellationToken);
+    }
+
+    public override int SaveChanges()
+    {
+        // Set PostgreSQL session variable for RLS (if tenant context is available)
+        if (_tenantContext != null && _tenantContext.HasTenantId())
+        {
+            var tenantId = _tenantContext.GetTenantId();
+            Database.ExecuteSqlRaw($"SET LOCAL app.current_tenant_id = '{tenantId}'");
+        }
+
+        return base.SaveChanges();
     }
 }
